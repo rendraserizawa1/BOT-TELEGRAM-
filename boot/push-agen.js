@@ -221,22 +221,37 @@ function daftarToko() {
 }
 
 /**
- * Toko CABANG (NK/KEFA) punya sesi NON-KASIR yang tetap tercatat di /api/jual —
- * mis. sesi admin gudang yang membuat nota. iPos sendiri TIDAK menghitung sesi
- * itu di laporan penjualan kasir, jadi kalau ikut dijumlahkan angkanya
- * membengkak dan tidak bisa dicocokkan dengan cetakan iPos.
+ * SEMUA toko memakai `kasir_only=1`.
+ *
+ * KENAPA — sesi non-kasir BUKAN kasus NK saja
+ * -------------------------------------------
+ * iPos mencatat SEMUA sesi di /api/jual, termasuk sesi admin/gudang yang
+ * membuat nota. iPos sendiri TIDAK menghitung sesi itu di laporan penjualan
+ * kasir, jadi kalau ikut dijumlahkan angkanya membengkak dan tidak bisa
+ * dicocokkan dengan cetakan iPos.
  *
  * BUKTI NYATA (NK, 2 Desember 2026): sesi DIMAS kelompok `ADMIN_psediaan`,
  * 2 nota, Rp 666.000 membuat bot menampilkan Rp 55.896.000 sementara iPos
  * Rp 55.230.000. Dengan `kasir_only=1` proxy mengembalikan Rp 55.230.000 —
  * persis sama dengan iPos (Kassa 1 + Kassa 2 = 55.230.000).
  *
- * CP tidak memakai parameter ini: di sana tidak ada sesi non-kasir, dan
- * menambahkannya hanya menambah permukaan kesalahan.
+ * BUKAN SEKALI KEJADIAN: pemindaian 1 Nov - 3 Des 2026 menemukan sesi
+ * non-kasir NK di 4 hari berbeda (2 Nov, 6 Nov, 7 Nov, 2 Des). CP dan KEFA
+ * bersih di 33 hari — tetapi itu KEBETULAN, bukan jaminan: belum ada admin
+ * yang membuat nota di sana. Begitu ada, kesalahan yang sama akan muncul
+ * tanpa peringatan apa pun.
+ *
+ * Karena itu filter dipasang di KETIGA toko. Untuk CP & KEFA parameter ini
+ * TIDAK mengubah apa pun — dibuktikan dengan membandingkan seluruh isi
+ * respons (total, perTipe, promo, daftar kasir) pada 33 hari: 0 hari berbeda.
+ * Jadi ini murni pencegahan, tanpa efek samping. CP tetap menampilkan konter
+ * PROMO-nya karena sesi PROMO berkelompok KASIR dan tidak ikut terbuang.
+ *
+ * Toko yang tidak dikenal tetap tanpa filter (perilaku lama tidak berubah).
  */
 function parameterKasir(toko) {
   const t = String(toko || '').toLowerCase();
-  return t === 'nk' || t === 'kefa' ? '&kasir_only=1' : '';
+  return t === 'cp' || t === 'nk' || t === 'kefa' ? '&kasir_only=1' : '';
 }
 
 /**

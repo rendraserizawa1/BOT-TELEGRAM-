@@ -163,8 +163,8 @@ console.log('=== Uji laporan kasir: sesi non-kasir tidak boleh menggeser angka i
 // ── 2. Agen mengirim kasir_only=1 (perbaikan akar masalah) ────────────────
 {
   cek('2. push-agen.js punya parameterKasir()', /function parameterKasir\(/.test(AGEN), 'tidak ada');
-  cek('2b. hanya nk & kefa yang difilter',
-    /t === 'nk' \|\| t === 'kefa' \? '&kasir_only=1' : ''/.test(AGEN),
+  cek('2b. SEMUA toko (cp, nk, kefa) difilter',
+    /t === 'cp' \|\| t === 'nk' \|\| t === 'kefa' \? '&kasir_only=1' : ''/.test(AGEN),
     'aturan toko tidak ditemukan');
 
   // Ambil fungsi asli lalu jalankan: harus menjawab tanpa menebak.
@@ -174,7 +174,12 @@ console.log('=== Uji laporan kasir: sesi non-kasir tidak boleh menggeser angka i
     const f = new Function(m[0] + '; return parameterKasir;')();
     cek('2d. nk  -> &kasir_only=1', f('nk') === '&kasir_only=1', f('nk'));
     cek('2e. kefa-> &kasir_only=1', f('kefa') === '&kasir_only=1', f('kefa'));
-    cek('2f. cp  -> kosong (jangan ubah CP)', f('cp') === '', JSON.stringify(f('cp')));
+    // CP ikut difilter sebagai PENCEGAHAN: pemindaian 33 hari membuktikan
+    // parameter ini tidak mengubah apa pun di CP (0 hari berbeda), termasuk
+    // konter PROMO yang tetap utuh. Sesi non-kasir di CP belum pernah ada
+    // HANYA KARENA KEBETULAN, jadi lebih baik dijaga sejak sekarang.
+    cek('2f. cp  -> &kasir_only=1 (ikut dijaga, terbukti tanpa efek samping)',
+      f('cp') === '&kasir_only=1', JSON.stringify(f('cp')));
     cek('2g. NK huruf besar juga difilter', f('NK') === '&kasir_only=1', f('NK'));
     cek('2h. toko tak dikenal -> kosong', f('lain') === '', JSON.stringify(f('lain')));
   }
