@@ -1945,8 +1945,37 @@ async function tampilkanLaporanKasir(chatId, userId, ymd, parkir, toko = 'cp') {
   };
   kasirCp.sort((a, b) => rankKasir(a) - rankKasir(b) || (b.omzet || 0) - (a.omzet || 0));
 
-  // NK/KEFA: kassa CUMA 2 (Kassa 1 / Kassa 2). Sesi kasir lain jangan ditampilkan
-  const kasirTampil = isIposCabang ? kasirCp.slice(0, 2) : kasirCp;
+  // ── SESI NON-KASIR (khusus NK/KEFA) ───────────────────────────────────────
+  // iPos cabang mencatat SEMUA sesi di /api/jual, termasuk sesi admin yang
+  // membuat nota. iPos sendiri TIDAK menghitung sesi itu di laporan penjualan
+  // kasir. BUKTI NYATA (NK 2 Des 2026): sesi DIMAS kelompok `ADMIN_psediaan`
+  // 2 nota Rp 666.000 membuat bot menampilkan Rp 55.896.000 sementara iPos
+  // Rp 55.230.000 — dan Kassa1+Kassa2 (55.230.000) tidak lagi sama dengan
+  // Total yang ditampilkan. Itu jenis kesalahan paling berbahaya: angkanya
+  // terlihat wajar padahal salah.
+  // Sumbernya sudah diperbaiki (agen meminta `kasir_only=1`), jadi daftar ini
+  // normalnya KOSONG. Kalau ternyata masih ada — mis. agen versi lama masih
+  // jalan — angka TIDAK disembunyikan: semua sesi ditampilkan apa adanya
+  // supaya daftar tetap bisa dijumlahkan ke Total, lalu diberi peringatan.
+  const kelompokSesi = (k) => String(k.kelompok || '').toUpperCase();
+  const sesiNonKasir = isIposCabang
+    // Kelompok kosong = info kasir tidak terbaca; jangan dituduh non-kasir.
+    ? kasirCp.filter((k) => { const g = kelompokSesi(k); return g && !g.startsWith('KASIR'); })
+    : [];
+  const omzetNonKasir = sesiNonKasir.reduce((s, k) => s + (Number(k.omzet) || 0), 0);
+
+  // NK/KEFA: kassa resminya Kassa 1 & Kassa 2. Sesi kasir LAIN tetap tidak
+  // ditampilkan (mis. kasir bantu), TETAPI:
+  //   - sesi non-kasir WAJIB tampil  -> Total bisa dijumlahkan dari daftarnya
+  //   - kalau KASSA1/KASSA2 sendiri tidak ada, JANGAN tampilkan 2 sesi lain
+  //     yang kebetulan berurutan; tampilkan apa adanya supaya tidak ada yang
+  //     tersembunyi. (slice buta bisa menyembunyikan sesi beromzet besar
+  //     hanya karena namanya bukan KASSA1/KASSA2.)
+  const kassaResmi = kasirCp.filter((k) => URUTAN_KASIR.includes(String(k.user || k.nama || '').toUpperCase()));
+  const dasarTampil = kassaResmi.length ? kassaResmi.slice(0, 2) : kasirCp;
+  const kasirTampil = isIposCabang
+    ? dasarTampil.concat(sesiNonKasir.filter((k) => !dasarTampil.includes(k)))
+    : kasirCp;
 
   const LABEL_TOKO = isKefa ? '🏪 Perabot Mamaku Kefamenanu (KEFA)' : isNk ? '🏬 Nasional Kitchen (NK)' : '🏢 Central Perabot (CP)';
   const LABEL_TOTAL = isKefa ? 'TOTAL KEFA' : isNk ? 'TOTAL NK' : 'TOTAL CP';
@@ -2015,6 +2044,13 @@ async function tampilkanLaporanKasir(chatId, userId, ymd, parkir, toko = 'cp') {
     lines.push(`😴 Tidak ada penjualan kasir ${isKefa ? 'KEFA' : isNk ? 'NK' : 'CP'}.`);
     lines.push('');
   }
+  if (sesiNonKasir.length) {
+    // Jangan diam. Pengguna harus tahu kenapa Total bisa berbeda dari iPos.
+    lines.push(`⚠️ *${sesiNonKasir.length} sesi NON-KASIR ikut terhitung* (${formatRp(omzetNonKasir)})`);
+    lines.push(`   ${sesiNonKasir.map((k) => `${escapeMd(String(k.user || '-'))} (${escapeMd(String(k.kelompok || '-'))})`).join(', ')}`);
+    lines.push('   Sesi ini tidak dihitung iPos di laporan kasir.');
+    lines.push('');
+  }
   lines.push(GARIS_TEBAL);
   lines.push(`📊 *${LABEL_TOTAL}: ${total.nota} nota | ${fmtJml(total.item)} item*`);
   lines.push(`💰 *${formatRp(total.omzet)}*`);
@@ -2027,7 +2063,7 @@ async function tampilkanLaporanKasir(chatId, userId, ymd, parkir, toko = 'cp') {
     const g = (r.perTipe || {})[tp] || { nota: 0, omzet: 0 };
     lines.push(`🏷️ ${label}: ${g.nota} nota | ${fmtBayar(g.omzet)}`);
   }
-  lines.push(`👥 ${kasirTampil.length} kasir berjualan`);
+  lines.push(`👥 ${kasirTampil.length - sesiNonKasir.length} kasir berjualan`);
   // Konter PROMO (DB iPos terpisah) — hanya CP; NK/KEFA tidak punya konter promo
   if (!isIposCabang) {
     if (r.promoSiap === false) {
@@ -2089,6 +2125,13 @@ async function tampilkanLaporanKasir(chatId, userId, ymd, parkir, toko = 'cp') {
       const label = String(k.user || k.nama || '').toUpperCase().replace(/^KASSA\s*/, 'Kassa ');
       v2.push(`${label.startsWith('Kassa ') ? label : 'Kassa ' + (i + 1)} ${rp(k.omzet)}`);
     });
+    if (sesiNonKasir.length) {
+      // Sama seperti format Markdown: sebutkan, jangan sembunyikan.
+      v2.push('');
+      v2.push(`! ${sesiNonKasir.length} sesi NON-KASIR ikut terhitung (${rp(omzetNonKasir)})`);
+      v2.push(`  ${sesiNonKasir.map((k) => `${String(k.user || '-')} (${String(k.kelompok || '-')})`).join(', ')}`);
+      v2.push('  Sesi ini tidak dihitung iPos di laporan kasir.');
+    }
     v2.push('');
     v2.push('Total Penjualan Keseluruhan');
     v2.push(rp(total.omzet));

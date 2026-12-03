@@ -221,6 +221,25 @@ function daftarToko() {
 }
 
 /**
+ * Toko CABANG (NK/KEFA) punya sesi NON-KASIR yang tetap tercatat di /api/jual —
+ * mis. sesi admin gudang yang membuat nota. iPos sendiri TIDAK menghitung sesi
+ * itu di laporan penjualan kasir, jadi kalau ikut dijumlahkan angkanya
+ * membengkak dan tidak bisa dicocokkan dengan cetakan iPos.
+ *
+ * BUKTI NYATA (NK, 2 Desember 2026): sesi DIMAS kelompok `ADMIN_psediaan`,
+ * 2 nota, Rp 666.000 membuat bot menampilkan Rp 55.896.000 sementara iPos
+ * Rp 55.230.000. Dengan `kasir_only=1` proxy mengembalikan Rp 55.230.000 —
+ * persis sama dengan iPos (Kassa 1 + Kassa 2 = 55.230.000).
+ *
+ * CP tidak memakai parameter ini: di sana tidak ada sesi non-kasir, dan
+ * menambahkannya hanya menambah permukaan kesalahan.
+ */
+function parameterKasir(toko) {
+  const t = String(toko || '').toLowerCase();
+  return t === 'nk' || t === 'kefa' ? '&kasir_only=1' : '';
+}
+
+/**
  * Dua toko menunjuk alamat yang SAMA berarti salah konfigurasi: data satu toko
  * akan masuk ke slot toko lain (mis. katalog KEFA tampil sebagai CP) tanpa
  * error apa pun. Ini pernah benar-benar terjadi ketika IPOS_URL kosong
@@ -566,7 +585,8 @@ function buatToko(t) {
       const d = new Date();
       const tgl = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
       const j = await ambilJson(
-        t.url + '/api/jual?dari=' + tgl + '&sampai=' + tgl + '&key=' + encodeURIComponent(t.key),
+        t.url + '/api/jual?dari=' + tgl + '&sampai=' + tgl
+          + '&key=' + encodeURIComponent(t.key) + parameterKasir(t.toko),
         60000,
       );
       if (!j || typeof j !== 'object') throw new Error('laporan kosong');
@@ -649,7 +669,6 @@ function buatToko(t) {
     'jual-merek': '/api/jual-merek',
     'jual-marketplace': '/api/jual-marketplace',
   };
-
   async function penuhiPermintaan() {
     if (permintaanSedangJalan) return;
     if (!PUSH_URL) return;
@@ -687,7 +706,8 @@ function buatToko(t) {
           const lap = await ambilJson(
             t.url + jalur + '?dari=' + encodeURIComponent(dari)
               + '&sampai=' + encodeURIComponent(sampai)
-              + '&key=' + encodeURIComponent(t.key),
+              + '&key=' + encodeURIComponent(t.key)
+              + (p.jenis === 'jual' ? parameterKasir(t.toko) : ''),
             120000,
           );
           if (!lap || typeof lap !== 'object') throw new Error('laporan kosong');

@@ -1,0 +1,152 @@
+{
+  "_catatan": "RESPONS ASLI proxy NK http://100.110.152.33:8080/ipos untuk 2026-12-02. Dibuat 2026-12-03T02:20:26.680Z. Jangan diedit tangan.",
+  "tanggal": "2026-12-02",
+  "tanpaFilter": {
+    "siap": true,
+    "dari": "2026-12-02",
+    "sampai": "2026-12-02",
+    "total": {
+      "kasir": 3,
+      "nota": 287,
+      "item": 1705.5,
+      "omzet": 55896000,
+      "tunai": 36132500,
+      "debit": 19763500,
+      "kredit": 0
+    },
+    "perTipe": {
+      "KSR": {
+        "nota": 273,
+        "item": 1361.5,
+        "omzet": 48156500
+      },
+      "JL": {
+        "nota": 14,
+        "item": 344,
+        "omzet": 7739500
+      }
+    },
+    "kasir": [
+      {
+        "userid": "KASSA1",
+        "nama": "KASSA1",
+        "kelompok": "KASIR_GROSIR",
+        "user": "KASSA1",
+        "nota": 80,
+        "item": 694.5,
+        "omzet": 28412000,
+        "mesin": "SERVER_NAS",
+        "jam": "08:18-19:04",
+        "toko": "NK"
+      },
+      {
+        "userid": "KASSA2",
+        "nama": "KASSA2",
+        "kelompok": "KASIR",
+        "user": "KASSA2",
+        "nota": 205,
+        "item": 845,
+        "omzet": 26818000,
+        "mesin": "KASIR-2",
+        "jam": "08:38-18:46",
+        "toko": "NK"
+      },
+      {
+        "userid": "DIMAS",
+        "nama": "dimas",
+        "kelompok": "ADMIN_psediaan",
+        "user": "DIMAS",
+        "nota": 2,
+        "item": 166,
+        "omzet": 666000,
+        "mesin": "BARCODE-NN",
+        "jam": "17:15-18:31",
+        "toko": "NK"
+      }
+    ],
+    "promo": {
+      "nota": 0,
+      "item": 0,
+      "omzet": 0,
+      "tunai": 0,
+      "debit": 0,
+      "kredit": 0,
+      "perTipe": {}
+    },
+    "promoSiap": null,
+    "nonaktif": [],
+    "jangkauan": {
+      "dari": "2026-01-06",
+      "sampai": "2026-12-03"
+    },
+    "update": 1796264424780
+  },
+  "denganFilter": {
+    "siap": true,
+    "dari": "2026-12-02",
+    "sampai": "2026-12-02",
+    "total": {
+      "kasir": 2,
+      "nota": 285,
+      "item": 1539.5,
+      "omzet": 55230000,
+      "tunai": 35466500,
+      "debit": 19763500,
+      "kredit": 0
+    },
+    "perTipe": {
+      "KSR": {
+        "nota": 271,
+        "item": 1195.5,
+        "omzet": 47490500
+      },
+      "JL": {
+        "nota": 14,
+        "item": 344,
+        "omzet": 7739500
+      }
+    },
+    "kasir": [
+      {
+        "userid": "KASSA1",
+        "nama": "KASSA1",
+        "kelompok": "KASIR_GROSIR",
+        "user": "KASSA1",
+        "nota": 80,
+        "item": 694.5,
+        "omzet": 28412000,
+        "mesin": "SERVER_NAS",
+        "jam": "08:18-19:04",
+        "toko": "NK"
+      },
+      {
+        "userid": "KASSA2",
+        "nama": "KASSA2",
+        "kelompok": "KASIR",
+        "user": "KASSA2",
+        "nota": 205,
+        "item": 845,
+        "omzet": 26818000,
+        "mesin": "KASIR-2",
+        "jam": "08:38-18:46",
+        "toko": "NK"
+      }
+    ],
+    "promo": {
+      "nota": 0,
+      "item": 0,
+      "omzet": 0,
+      "tunai": 0,
+      "debit": 0,
+      "kredit": 0,
+      "perTipe": {}
+    },
+    "promoSiap": null,
+    "nonaktif": [],
+    "jangkauan": {
+      "dari": "2026-01-06",
+      "sampai": "2026-12-03"
+    },
+    "update": 1796264424780
+  }
+}

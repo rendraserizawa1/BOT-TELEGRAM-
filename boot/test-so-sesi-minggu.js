@@ -247,7 +247,15 @@ console.log('=== Uji Stock Opname: sesi 1 minggu penuh ===\n');
 {
   const lama = {
     kefa: {
-      tanggal: '24/11/2026', // data lama: hanya tanggal, tanpa sesiMulai
+      // Tanggal HARUS relatif hari ini. Versi lama memakai tanggal mati
+      // '24/11/2026'; setelah 7 hari berlalu sesi itu memang kedaluwarsa
+      // sehingga data di-reset — tesnya lalu gagal selamanya walau kodenya
+      // benar. Kedaluwarsa sudah diuji di bagian 5; di sini yang diuji migrasi.
+      tanggal: (() => {
+        const h = new Date();
+        return String(h.getDate()).padStart(2, '0') + '/'
+          + String(h.getMonth() + 1).padStart(2, '0') + '/' + h.getFullYear();
+      })(), // data lama: hanya tanggal, tanpa sesiMulai
       sesiAktif: true,
       racks: { 'rak lama': { items: { NN9: { entries: [
         { userId: '111', namaPetugas: 'Dimas', qty: 3, jenis: 'fisik', jamInput: '09:00', timestamp: 1 },
