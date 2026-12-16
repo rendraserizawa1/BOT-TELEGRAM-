@@ -20,7 +20,7 @@
 const { execFileSync } = require('child_process');
 
 const RAILWAY = 'C:\\Users\\rdpadmin\\AppData\\Roaming\\npm\\node_modules\\@railway\\cli\\bin\\railway.js';
-const DOMAIN = 'https://kefa-bot-production.up.railway.app';
+const DOMAIN = 'https://kefa-bot-production-f9987616.up.railway.app';
 const SERVICE = 'kefa-bot';
 
 const TAILNET_KEFA = 'http://100.123.166.13:8080/ipos';

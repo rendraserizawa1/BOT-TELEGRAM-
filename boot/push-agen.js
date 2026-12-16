@@ -29,7 +29,7 @@
  *
  * PEMAKAIAN
  * ---------
- *   set PUSH_URL=https://kefa-bot-production.up.railway.app
+ *   set PUSH_URL=https://kefa-bot-production-f9987616.up.railway.app
  *   set PUSH_TOKEN=<rahasia>
  *   node boot\push-agen.js
  *

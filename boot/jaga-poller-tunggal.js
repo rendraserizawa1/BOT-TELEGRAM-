@@ -45,7 +45,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const LOCK = path.join(__dirname, '.jaga-poller.lock');
 const STATUS = path.join(__dirname, 'poller-status.json');
-const DOMAIN = 'https://kefa-bot-production.up.railway.app';
+const DOMAIN = 'https://kefa-bot-production-f9987616.up.railway.app';
 const PM2 = 'C:\\Users\\rdpadmin\\AppData\\Roaming\\npm\\pm2.cmd';
 
 // Port bot lokal. Proxy iPos memakai 8080 — JANGAN pernah masuk daftar ini.

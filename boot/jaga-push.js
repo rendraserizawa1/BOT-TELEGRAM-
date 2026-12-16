@@ -31,7 +31,7 @@ const LOCK = path.join(__dirname, '.jaga-push.lock');
 const STATUS = path.join(__dirname, 'jaga-push-status.json');
 const LOG_AGEN = path.join(__dirname, 'push-agen.log');
 
-const DOMAIN = String(process.env.PUSH_URL || 'https://kefa-bot-production.up.railway.app').replace(/\/+$/, '');
+const DOMAIN = String(process.env.PUSH_URL || 'https://kefa-bot-production-f9987616.up.railway.app').replace(/\/+$/, '');
 const JEDA = Number(process.env.JAGA_PUSH_JEDA_MS || 20000);
 // Data dianggap berhenti mengalir bila umur katalog melewati ini. Dua kali
 // jeda katalog penuh (15 menit) + kelonggaran: kalau PC sehat, katalog penuh

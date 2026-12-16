@@ -26,7 +26,7 @@ const os = require('os');
 const ROOT = path.join(__dirname, '..');
 const CF = path.join(__dirname, 'cloudflared.exe');
 const CLI = 'C:/Users/rdpadmin/AppData/Roaming/npm/node_modules/@railway/cli/bin/railway.js';
-const DOMAIN = 'https://kefa-bot-production.up.railway.app';
+const DOMAIN = 'https://kefa-bot-production-f9987616.up.railway.app';
 
 // Sasaran tunnel. `nama` dipakai untuk nama variabel Railway.
 const SASARAN = [

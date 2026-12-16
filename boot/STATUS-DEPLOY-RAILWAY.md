@@ -1,5 +1,19 @@
 # CATATAN DEPLOY RAILWAY — 14 November 2026
 
+> **SUDAH PINDAH (16 Desember 2026).** Project lama `bcode-kefa-bot`
+> (`0ae904ce-…`, akun genjiopenminded) sudah TIDAK BISA dipakai — trial habis
+> dan `serviceInstanceDeployV2` ditolak. Bot sekarang berjalan di project baru
+> di workspace Rizal Monk's Projects:
+> - Project `71cc8276-8501-4717-8857-511e02cacf98` (`bcode-kefa-bot`)
+> - Service `4d37bfd7-f8e9-4c5d-b09a-574471388063` (`kefa-bot`), region `sfo`, 1 replika
+> - Volume `936cb634-5af4-4250-aba7-a0703d5bdd73` (`kefa-bot-volume-CEcs`, `/data`, 500 MB)
+> - Domain **https://kefa-bot-production-f9987616.up.railway.app**
+> - Isi volume lama (468 MB) TIDAK bisa diselamatkan: backup volume butuh Pro,
+>   dan project lama tidak bisa deploy. Data yang ada sekarang dibangun ulang
+>   dari GitHub `BOT-TELEGRAM-DATA` (26 Nov) + dorongan iPos terkini.
+>
+> Catatan di bawah ini adalah arsip kondisi 14 November 2026.
+
 Status nyata setelah deploy pertama. Ditulis agar tidak ada klaim yang
 melampaui bukti.
 
