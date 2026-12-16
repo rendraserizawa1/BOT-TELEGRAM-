@@ -184,3 +184,8 @@ boot/.push-agen.lock
 boot/*-status.json
 boot/push-agen.log
 boot/*.log
+
+# -- Kit pemulihan / pindah akun Railway (RAHASIA: env-railway.json) --------
+# Dibuat 18 Des 2026. Berisi backup isi volume + 28 env var. JANGAN commit.
+backup-migrasi/
+env-railway.json
